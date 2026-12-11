@@ -1,0 +1,39 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "has_more": true,
+    "items": [
+      {
+        "avatar": "https://p3.douyinpic.com/aweme/100x100/aweme-avatar/tos-cn-avt-0015_21b4383e542b8991bcd33d33eeda7d8d.jpeg?from=2956013662",
+        "follower": 204131673,
+        "id": "MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4",
+        "nickname": "人民日报",
+        "sec_user_id": "MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4",
+        "url": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4"
+      },
+      {
+        "avatar": "https://p3.douyinpic.com/aweme/100x100/aweme-avatar/tos-cn-avt-0015_e7e0880a6605e0fc696ad4913da9dab5.jpeg?from=2956013662",
+        "follower": 4704595,
+        "id": "MS4wLjABAAAApu_HguzQmxGRKFh1rIcMhy2b19AEKIm3CkjqnW9CoYo",
+        "nickname": "人民日报出版社",
+        "sec_user_id": "MS4wLjABAAAApu_HguzQmxGRKFh1rIcMhy2b19AEKIm3CkjqnW9CoYo",
+        "url": "https://www.douyin.com/user/MS4wLjABAAAApu_HguzQmxGRKFh1rIcMhy2b19AEKIm3CkjqnW9CoYo"
+      }
+    ],
+    "next_cursor": "xc1.507c231e.MzA",
+    "page": 1,
+    "page_size": 30,
+    "total": 0
+  },
+  "meta": {
+    "request_id": "ffa33224-c663-4132-bd97-98845e8c4861",
+    "cost_fen": 0,
+    "balance_fen": 500,
+    "observation_id": "01M9J2V1BX7YWZBSVA3E3RAWZ4",
+    "observed_at": "2026-12-11T08:17:14.621Z",
+    "basis": "collected",
+    "contract_rev": 1,
+    "origin": "xmedi.cn"
+  }
+}

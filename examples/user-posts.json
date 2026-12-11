@@ -1,0 +1,47 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "has_more": true,
+    "items": [
+      {
+        "author": {
+          "name": "人民日报"
+        },
+        "aweme_id": "7715444198958320911",
+        "duration_sec": 18,
+        "id": "7715444198958320911",
+        "publish_time": "2026-12-04T15:45:00Z",
+        "thumbnail": "https://p3-pc-sign.douyinpic.com/tos-cn-p-0015/oMnAcMFErIDMTmEAMfkgfvEBrSIK9M4ACy8swB~tplv-dy-cropcenter:323:430.jpeg?lk3s=138a59ce&x-expires=2112336000&x-signature=GeG3bD1e6Tnp9P%2F66SfrX5nCcto%3D&from=327834062&s=PackSourceEnum_PUBLISH&se=true&sh=323_430&sc=cover&biz_tag=pcweb_cover&l=20261211161716ED6541F3DE020FBB183C",
+        "title": "中小学生每天一节体育课、综合体育活动时间不低于2小时！中办、国办发文要求全面实行，并普遍开展班级赛、年级赛等全员性体育比赛活动，增加学生户外活动时间。",
+        "url": "https://www.douyin.com/video/7715444198958320911"
+      },
+      {
+        "author": {
+          "name": "人民日报"
+        },
+        "aweme_id": "7715475103517134120",
+        "duration_sec": 15,
+        "id": "7715475103517134120",
+        "publish_time": "2026-12-04T15:44:25Z",
+        "thumbnail": "https://p3-pc-sign.douyinpic.com/tos-cn-i-dy/119c989c18e444bf8af33b631df6764f~tplv-dy-cropcenter:323:430.jpeg?lk3s=138a59ce&x-expires=2112336000&x-signature=dcXj6dTjhrcxlOtyGQ8s%2F4BOk9Q%3D&from=327834062&s=PackSourceEnum_PUBLISH&se=true&sh=323_430&sc=cover&biz_tag=pcweb_cover&l=20261211161716ED6541F3DE020FBB183C",
+        "title": "“爸爸扎根边疆三十年，今天交班了。”空军一级军士长张继冬退休返乡，刚出站就和空军院校的女儿视频连线。屏幕那头，女儿回应：帮你接着守护蓝天！@明光发布",
+        "url": "https://www.douyin.com/video/7715475103517134120"
+      }
+    ],
+    "next_cursor": "xc1.b9c96a87.MTc5NjI5OTY0NTAwMA",
+    "page": 1,
+    "page_size": 20,
+    "total": 0
+  },
+  "meta": {
+    "request_id": "01b124d7-0a08-496a-a6b3-20a0dc004673",
+    "cost_fen": 0,
+    "balance_fen": 500,
+    "observation_id": "01M9J2V5HWY387YG8S98F972VK",
+    "observed_at": "2026-12-11T08:17:18.908Z",
+    "basis": "collected",
+    "contract_rev": 1,
+    "origin": "xmedi.cn"
+  }
+}

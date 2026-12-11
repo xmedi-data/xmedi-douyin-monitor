@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -52,16 +53,28 @@ class XmediClient:
         if body is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        req = urllib.request.Request(url, data=data, headers=headers, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
+        # 偶发的连接重置（如 WinError 10054）重试一次，仍失败再抛
+        payload = None
+        last_network_error = None
+        for attempt in (1, 2):
+            req = urllib.request.Request(url, data=data, headers=headers, method=method)
             try:
-                payload = json.loads(exc.read().decode("utf-8"))
-            except Exception:
-                raise XmediError(f"HTTP_{exc.code}", f"HTTP {exc.code} 且响应不是 JSON") from exc
-        except urllib.error.URLError as exc:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                try:
+                    payload = json.loads(exc.read().decode("utf-8"))
+                except Exception:
+                    raise XmediError(f"HTTP_{exc.code}", f"HTTP {exc.code} 且响应不是 JSON") from exc
+                break
+            except urllib.error.URLError as exc:
+                last_network_error = exc
+                if attempt == 1:
+                    time.sleep(2)
+                    continue
+        if payload is None:
+            exc = last_network_error
             raise XmediError("NETWORK_ERROR", f"网络错误：{exc.reason}") from exc
 
         meta = payload.get("meta") if isinstance(payload.get("meta"), dict) else {}

@@ -1,0 +1,21 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "aweme_id": "7715444198958320911",
+    "download_num": null,
+    "like_num": 158480,
+    "play_num": 6140236,
+    "share_num": 598
+  },
+  "meta": {
+    "request_id": "27590b7e-06e5-409e-a76e-e6fe7614ac26",
+    "cost_fen": 0,
+    "balance_fen": 500,
+    "observation_id": "01M9J2V70576GT37Q2BSJZFP73",
+    "observed_at": "2026-12-11T08:17:20.389Z",
+    "basis": "collected",
+    "contract_rev": 1,
+    "origin": "xmedi.cn"
+  }
+}

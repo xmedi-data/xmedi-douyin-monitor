@@ -38,7 +38,7 @@ class Storage:
     def video_key(item: dict) -> str:
         """作品唯一键：aweme_id。最长 19 位数字，超出 float64 安全整数范围，
         必须全程按字符串处理，绝不能 int() 转数字后再转回。"""
-        return str(item.get("id") or "")
+        return str(item.get("id") or item.get("aweme_id") or "")
 
     def seen_keys(self, user_key: str) -> set[str]:
         rows = self._conn.execute(
