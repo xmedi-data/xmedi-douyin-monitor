@@ -14,9 +14,10 @@ CREATE TABLE IF NOT EXISTS videos (
     aweme_id TEXT NOT NULL,          -- 作品唯一键：aweme_id（纯数字字符串，最长 19 位）
     title TEXT,
     video_json TEXT,                 -- users/posts 中该作品的原始返回
-    metrics_json TEXT,               -- douyin.videos.metrics 原始返回（可选）
+    metrics_json TEXT,               -- douyin.videos.metrics 原始返回；NULL 且 want_metrics=1 表示待补查
+    want_metrics INTEGER NOT NULL DEFAULT 0,  -- 入库时是否开启了 fetch_metrics（区分「不需要」与「补查失败」）
     first_seen_at INTEGER NOT NULL,  -- 首次发现时间戳
-    notified INTEGER NOT NULL DEFAULT 0,
+    notified INTEGER NOT NULL DEFAULT 0,  -- 通知流程已执行（不代表送达，notify 失败不重发）
     UNIQUE(user_key, aweme_id)
 );
 CREATE INDEX IF NOT EXISTS idx_videos_user ON videos(user_key, first_seen_at);
@@ -29,6 +30,10 @@ class Storage:
         self._conn = sqlite3.connect(self.db_path)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
+        # 旧库（无 want_metrics 列）原地升级
+        cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(videos)").fetchall()}
+        if "want_metrics" not in cols:
+            self._conn.execute("ALTER TABLE videos ADD COLUMN want_metrics INTEGER NOT NULL DEFAULT 0")
         self._conn.commit()
 
     def close(self) -> None:
@@ -36,8 +41,9 @@ class Storage:
 
     @staticmethod
     def video_key(item: dict) -> str:
-        """作品唯一键：aweme_id。最长 19 位数字，超出 float64 安全整数范围，
-        必须全程按字符串处理，绝不能 int() 转数字后再转回。"""
+        """作品唯一键：aweme_id。最长 19 位数字，超出 float64 / JS Number 安全整数范围。
+        Python int 任意精度不会丢，但一旦经过 JavaScript 或浮点环节末位就会变，
+        所以全程按字符串处理，不与数字类型互转。"""
         return str(item.get("id") or item.get("aweme_id") or "")
 
     def seen_keys(self, user_key: str) -> set[str]:
@@ -51,8 +57,10 @@ class Storage:
         user_key: str,
         item: dict,
         metrics: dict | None = None,
+        want_metrics: bool = False,
     ) -> bool:
-        """归档新作品。已存在返回 False。"""
+        """归档新作品。已存在返回 False。
+        want_metrics 记录入库时是否开启了 fetch_metrics，为后续补查失败数据提供依据。"""
         import json
 
         key = self.video_key(item)
@@ -61,14 +69,15 @@ class Storage:
         try:
             self._conn.execute(
                 """INSERT INTO videos
-                   (user_key, aweme_id, title, video_json, metrics_json, first_seen_at)
-                   VALUES (?,?,?,?,?,?)""",
+                   (user_key, aweme_id, title, video_json, metrics_json, want_metrics, first_seen_at)
+                   VALUES (?,?,?,?,?,?,?)""",
                 (
                     user_key,
                     key,
                     item.get("title") or "",
                     json.dumps(item, ensure_ascii=False),
                     json.dumps(metrics, ensure_ascii=False) if metrics else None,
+                    1 if want_metrics else 0,
                     int(time.time()),
                 ),
             )
@@ -76,6 +85,27 @@ class Storage:
             return True
         except sqlite3.IntegrityError:
             return False
+
+    def pending_metrics(self, user_key: str, limit: int = 30) -> list[str]:
+        """该用户下「开了互动数但没拿到」的作品 aweme_id 列表，用于下一轮补查。"""
+        rows = self._conn.execute(
+            """SELECT aweme_id FROM videos
+               WHERE user_key = ? AND want_metrics = 1 AND metrics_json IS NULL
+               ORDER BY first_seen_at LIMIT ?""",
+            (user_key, limit),
+        ).fetchall()
+        return [r["aweme_id"] for r in rows]
+
+    def update_metrics(self, user_key: str, aweme_id: str, metrics: dict) -> bool:
+        """补写互动数。返回是否命中已归档的作品。"""
+        import json
+
+        cur = self._conn.execute(
+            "UPDATE videos SET metrics_json = ? WHERE user_key = ? AND aweme_id = ?",
+            (json.dumps(metrics, ensure_ascii=False), user_key, aweme_id),
+        )
+        self._conn.commit()
+        return cur.rowcount > 0
 
     def mark_notified(self, user_key: str, aweme_id: str) -> None:
         self._conn.execute(

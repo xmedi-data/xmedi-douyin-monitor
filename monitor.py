@@ -61,39 +61,60 @@ def user_identity(user: dict) -> tuple[str, str, str, str]:
     return sec_user_id, share_url, key, user.get("name") or key
 
 
+# 每轮补互动数的上限：限制单轮额外调用量， backlog 会分摊到后续轮次
+MAX_METRICS_PER_ROUND = 30
+
+
 def check_user(client: XmediClient, storage: Storage, user: dict, cfg: dict) -> dict:
-    """检查单个抖音号，返回 {new: 新作品数, cost: 本轮费用(分)}。余额不足时抛 XmediError 中断。"""
+    """检查单个抖音号，返回 {new: 新作品数, cost: 本轮费用(分)}。余额不足时抛 XmediError 中断。
+
+    处理顺序：先落库 → 再补互动数 → 最后通知。
+    互动数补查覆盖所有 want_metrics=1 且尚未拿到的作品（含本轮新入库的和历史补查失败的），
+    单次失败的作品不会永久缺失，下一轮会自动重试。"""
     sec_user_id, share_url, key, name = user_identity(user)
     data, meta = client.user_posts(sec_user_id=sec_user_id, share_url=share_url)
     cost = meta.get("cost_fen") or 0
     items = data.get("items") or []
     seen = storage.seen_keys(key)
     new_items = [it for it in items if storage.video_key(it) and storage.video_key(it) not in seen]
-    if not new_items:
-        log.info("「%s」无新作品（检查 %d 条）", name, len(items))
-        return {"new": 0, "cost": cost}
 
-    log.info("「%s」发现 %d 条新作品", name, len(new_items))
     fetch_metrics = cfg.get("fetch_metrics", False)
     notify_cfg = cfg.get("notify") or {}
+
+    # 第一步：新作品先落库。此后任何环节出问题，作品都已在库里，不会丢。
+    inserted_items = []
     for item in new_items:
-        metrics = None
-        aweme_id = storage.video_key(item)
-        if fetch_metrics and aweme_id:
+        if storage.insert_video(key, item, want_metrics=fetch_metrics):
+            inserted_items.append(item)
+
+    if new_items:
+        log.info("「%s」发现 %d 条新作品", name, len(new_items))
+    else:
+        log.info("「%s」无新作品（检查 %d 条）", name, len(items))
+
+    # 第二步：补互动数。pending 含本轮新作品和历史补查失败的作品，失败的下轮再来。
+    metrics_map: dict[str, dict] = {}
+    if fetch_metrics:
+        for aweme_id in storage.pending_metrics(key, limit=MAX_METRICS_PER_ROUND):
             try:
                 metrics, m2 = client.video_metrics(aweme_id)
                 cost += m2.get("cost_fen") or 0
+                storage.update_metrics(key, aweme_id, metrics)
+                metrics_map[aweme_id] = metrics
             except XmediError as exc:
                 if exc.error_code == "INSUFFICIENT_BALANCE":
                     raise
-                log.warning("获取作品互动数失败（%s）：%s", exc.error_code, exc.message)
-        inserted = storage.insert_video(key, item, metrics=metrics)
-        if not inserted:
-            continue
+                log.warning("获取作品互动数失败（%s），下轮自动补查：%s", exc.error_code, exc.message)
+
+    # 第三步：通知。作品已落库，通知失败只影响提醒，不影响归档。
+    for item in inserted_items:
+        aweme_id = storage.video_key(item)
+        metrics = metrics_map.get(aweme_id)
         title = f"抖音更新：{item.get('title') or '(无标题)'}"
         text = format_video_text(name, item, metrics)
         print("\n" + text + "\n")
         if notify_cfg:
+            # notified=1 表示通知流程已执行；notify 内部失败只记日志不报错，不代表送达
             notify(notify_cfg, title, text)
             storage.mark_notified(key, aweme_id)
     return {"new": len(new_items), "cost": cost}
