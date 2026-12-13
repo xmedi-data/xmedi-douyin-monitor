@@ -38,7 +38,7 @@ def format_video_text(user_name: str, item: dict, metrics: dict | None = None) -
     url = item.get("url") or ""
     if url:
         lines.append(f"链接：{url}")
-    aweme_id = str(item.get("id") or "")
+    aweme_id = str(item.get("aweme_id") or item.get("id") or "")  # id 为旧名字段，仅兜底
     if aweme_id:
         lines.append(f"作品 ID：{aweme_id}")
     return "\n".join(lines)

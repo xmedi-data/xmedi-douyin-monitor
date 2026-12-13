@@ -43,8 +43,10 @@ class Storage:
     def video_key(item: dict) -> str:
         """作品唯一键：aweme_id。最长 19 位数字，超出 float64 / JS Number 安全整数范围。
         Python int 任意精度不会丢，但一旦经过 JavaScript 或浮点环节末位就会变，
-        所以全程按字符串处理，不与数字类型互转。"""
-        return str(item.get("id") or item.get("aweme_id") or "")
+        所以全程按字符串处理，不与数字类型互转。
+        接口里的 id 是旧名字段，官方已标记 2027-01-31 起不再交付，
+        这里优先读 aweme_id，id 仅作旧数据的兜底。"""
+        return str(item.get("aweme_id") or item.get("id") or "")
 
     def seen_keys(self, user_key: str) -> set[str]:
         rows = self._conn.execute(

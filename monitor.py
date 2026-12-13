@@ -43,7 +43,7 @@ def search_users(client: XmediClient, keyword: str) -> None:
         follower = it.get("follower")
         follower_text = f"，粉丝 {follower}" if follower not in (None, "") else ""
         print(f"  {i:>2}. {it.get('nickname') or '(无昵称)'}{follower_text}")
-        print(f"      sec_user_id = {it.get('id')}")
+        print(f"      sec_user_id = {it.get('sec_user_id') or it.get('id')}")
         if it.get("url"):
             print(f"      url         = {it.get('url')}")
     print("昵称可能重名，按粉丝数和主页链接确认目标后，把 sec_user_id 或 url 填入 config.yaml 的 users 列表。")

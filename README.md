@@ -134,6 +134,7 @@ python monitor.py --once
 ## 配置注意事项
 
 - **账号标识确定后尽量不要换**：`sec_user_id` 和 `share_url` 在数据库里是不同的 `user_key` 命名空间。如果先用主页链接监控、后来改成 sec_user_id，同一账号的历史作品会被当成新作品重新入库、重新通知。建议一开始就用 `sec_user_id`。
+- 接口返回里的 `id` 字段已标记废弃（官方说明 2027-01-31 起不再交付），与 `sec_user_id` / `aweme_id` 同值。本程序优先读 `sec_user_id` / `aweme_id`，`id` 仅作旧数据兜底；你自己写下游代码时也应读新字段。
 
 ## 使用限制
 
